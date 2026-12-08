@@ -12,7 +12,7 @@ export const HISTORY_STATUS_FILTERS = ['semua', 'selesai', 'batal'] as const;
 
 /**
  * Query GET /api/admin/history. Semua nilai datang sebagai string dari URL, jadi angka di-coerce.
- * `limit` bawaan 8 mengikuti PAGE_SIZE di frontend.
+ * `limit` bawaan 10 mengikuti PAGE_SIZE di frontend.
  */
 export const listHistoryQuerySchema = z.object({
   status: z.enum(HISTORY_STATUS_FILTERS, { error: 'Status tidak dikenal.' }).default('semua'),
@@ -28,7 +28,7 @@ export const listHistoryQuerySchema = z.object({
     .int('Batas data harus bilangan bulat.')
     .min(1, 'Batas data minimal 1.')
     .max(100, 'Batas data maksimal 100.')
-    .default(8),
+    .default(10),
 });
 
 /** Query GET /api/admin/history/export: filter yang sama dengan daftar, tanpa halaman. */
