@@ -2,7 +2,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../config/db.js';
 import { releaseStock } from './orderStock.js';
 import type { OrderItemRow, OrderRow, OrderStatusDb } from '../types/db.js';
-import { ACTIVE_STATUSES, FINISHED_STATUSES, FINISHED_VISIBLE_DAYS } from '../utils/orderStatus.js';
+import { ACTIVE_STATUSES, FINISHED_VISIBLE_DAYS } from '../utils/orderStatus.js';
 
 // Pesanan aktif selalu terlihat. Pesanan selesai/dibatalkan hanya terlihat selama tanggal jadwal
 // pengambilannya belum lewat FINISHED_VISIBLE_DAYS hari (H+3 hilang). Datanya tidak dihapus,
@@ -66,18 +66,8 @@ export const orderRepository = {
     }
     const where = `WHERE ${conditions.join(' AND ')}`;
 
-    // Antrean aktif: yang masuk lebih dulu dikerjakan lebih dulu. Selesai/batal: terbaru di atas.
-    // Campuran (tanpa filter status): antrean aktif dulu, lalu yang berakhir dari yang terbaru.
-    const activeOnly = filter.statuses.every((s) => ACTIVE_STATUSES.includes(s));
-    const finishedOnly = filter.statuses.every((s) => FINISHED_STATUSES.includes(s));
-    const isFinished = `o.status IN ('selesai', 'dibatalkan')`;
-    const orderBy = activeOnly
-      ? 'o.created_at ASC, o.id ASC'
-      : finishedOnly
-        ? 'o.updated_at DESC, o.id DESC'
-        : `${isFinished} ASC,
-           IF(${isFinished}, -UNIX_TIMESTAMP(o.updated_at), UNIX_TIMESTAMP(o.created_at)) ASC,
-           o.id ASC`;
+    // Semua pesanan diurutkan dari tanggal terbaru ke terlama.
+    const orderBy = 's.date ASC, o.created_at ASC, o.id ASC';
 
     const [rows] = await pool.query<OrderRow[]>(
       `${SELECT_ORDERS} ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`,

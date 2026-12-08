@@ -18,7 +18,7 @@ export const listOrdersQuerySchema = z.object({
     .int('Batas data harus bilangan bulat.')
     .min(1, 'Batas data minimal 1.')
     .max(100, 'Batas data maksimal 100.')
-    .default(20),
+    .default(10),
 });
 
 /** PATCH /api/admin/orders/:id/status — memajukan (atau memilih) fase pesanan. */
