@@ -26,7 +26,8 @@ export function clearResponseCache(): void {
  */
 export function responseCache(ttlMs: number) {
   return (req: Request, res: Response, next: NextFunction): void => {
-    if (req.method !== 'GET') {
+    // Cache memori tidak sinkron antar-instance serverless, jadi dimatikan di Vercel.
+    if (req.method !== 'GET' || process.env.VERCEL) {
       next();
       return;
     }

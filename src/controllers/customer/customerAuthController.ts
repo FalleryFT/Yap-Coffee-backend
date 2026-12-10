@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
@@ -54,7 +55,7 @@ const OTP_WRONG = 'Kode OTP salah atau sudah kedaluwarsa.';
  * Bila gagal, baris OTP dihapus supaya pengguna bisa langsung meminta ulang tanpa menunggu jeda.
  */
 function deliverOtp(log: Logger, otpId: number, to: string, name: string, code: string): void {
-  sendOtpEmail({ to, name, code, ttlMinutes: env.otp.codeTtlMinutes })
+  const task = sendOtpEmail({ to, name, code, ttlMinutes: env.otp.codeTtlMinutes })
     .then((sent) => {
       if (sent) log.info({ email: maskEmail(to) }, 'Email OTP diterima server SMTP.');
     })
@@ -64,6 +65,8 @@ function deliverOtp(log: Logger, otpId: number, to: string, name: string, code: 
         log.error({ err: removeErr, otpId }, 'Gagal menghapus OTP yang emailnya tidak terkirim.');
       });
     });
+  // Di Vercel, tahan fungsi sampai email selesai dikirim.
+  waitUntil(task);
 }
 
 export const customerAuthController = {

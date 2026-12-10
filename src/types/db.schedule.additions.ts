@@ -1,3 +1,4 @@
+import type { RowDataPacket } from 'mysql2';
 // Tambahkan blok ini di BAGIAN BAWAH src/types/db.ts (import RowDataPacket sudah ada di sana).
 
 export type ScheduleStatusDb = 'mendatang' | 'aktif' | 'selesai';
