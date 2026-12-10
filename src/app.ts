@@ -12,6 +12,10 @@ import { paymentRoutes } from './routes/paymentRoutes.js';
 import { clearCacheAfterWrite, responseCache } from './utils/responseCache.js';
 
 export const app = express();
+export default app; // dipakai Vercel; server.ts tetap untuk lokal
+
+// Vercel berada di belakang proxy; diperlukan agar rate limit membaca IP asli.
+if (process.env.VERCEL) app.set('trust proxy', 1);
 
 // Urutan penting: cors dan pembaca JSON harus lebih dulu daripada semua rute.
 app.use(

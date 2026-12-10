@@ -1,5 +1,8 @@
 import 'dotenv/config';
 
+// Server Vercel memakai UTC; samakan dengan WIB.
+process.env.TZ = 'Asia/Jakarta';
+
 function required(name: string, fallback?: string): string {
   const value = process.env[name] ?? fallback;
   if (value === undefined) {
