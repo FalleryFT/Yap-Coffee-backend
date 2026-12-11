@@ -1,3 +1,4 @@
+import './types/express.js'; // tipe req.adminId dan req.customerId
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
